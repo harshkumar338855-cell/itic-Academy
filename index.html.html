@@ -142,8 +142,8 @@ const form=()=>`<form id="f" class="card" novalidate><h3>Admission enquiry</h3>
 <div class="fld"><label for="email">Email (optional)</label><input id="email" name="email" type="email" autocomplete="email"><p class="err" id="e-email"></p></div>
 <div class="fld"><label for="course">Course</label><select id="course" name="course" required><option value="">Select a course</option>${C.map(c=>`<option>${c.n}</option>`).join('')}<option>Not sure yet</option></select><p class="err" id="e-course"></p></div>
 <div class="fld"><label for="msg">Message (optional)</label><textarea id="msg" name="msg" rows="3"></textarea></div>
-<input name="fax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0"><button class="btn p" type="submit">${SITE.enquiryUrl?'Send enquiry':'Send enquiry on WhatsApp'}</button>
-<p id="fm" role="status"></p><p class="mut" style="font-size:.85rem">${SITE.enquiryUrl?'Your details are sent to ITIC Academy only so we can contact you about admission.':'Your details only fill a WhatsApp message on your device. This page does not store them.'}</p></form>`;
+<input name="fax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0"><button class="btn p" type="submit">Submit enquiry</button>
+ <p id="fm" role="status"></p><p class="mut" style="font-size:.85rem">Your enquiry will be sent directly to ITIC Academy by email. We will contact you soon.</p></form>`;
 function bind(){const f=$('#f');if(!f)return;if(pre){f.course.value=pre;pre=''}
  f.onsubmit=e=>{e.preventDefault();const v=k=>f[k].value.trim(),er={};
   if(v('name').length<2)er.name='Enter your full name.';
@@ -153,14 +153,13 @@ function bind(){const f=$('#f');if(!f)return;if(pre){f.course.value=pre;pre=''}
   ['name','phone','email','course'].forEach(k=>{$('#e-'+k).textContent=er[k]||'';f[k].setAttribute('aria-invalid',!!er[k])});
   const fm=$('#fm');fm.className='';
   const bad=Object.keys(er)[0];if(bad){f[bad].focus();fm.textContent='Please fix the highlighted fields.';return}
-  const t=`Hello ITIC Academy, I want to enquire about ${v('course')}.\nName: ${v('name')}\nMobile: ${ph}${v('email')?'\nEmail: '+v('email'):''}${v('msg')?'\nMessage: '+v('msg'):''}`;
-  if(SITE.enquiryUrl){const sb=f.querySelector('button[type=submit]');if(sb)sb.disabled=true;fm.className='';fm.textContent='Sending...';
-   fetch(SITE.enquiryUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:v('name'),phone:ph,email:v('email'),course:v('course'),msg:v('msg'),hp:f.fax?f.fax.value:''})})
-    .then(()=>{fm.className='ok';fm.textContent='Thank you! Your enquiry has been sent. ITIC Academy will contact you soon.';f.reset()})
-    .catch(()=>{fm.className='';fm.textContent='Could not send right now. Please call 9411243885 or try again.'})
-    .finally(()=>{if(sb)sb.disabled=false});return}
-  if(SITE.wa){window.open(`https://wa.me/${SITE.wa}?text=${encodeURIComponent(t)}`,'_blank','noopener');fm.className='ok';fm.textContent='Thank you. WhatsApp has opened with your enquiry. Press send to complete it.'}
-  else{fm.textContent='The academy’s WhatsApp number is not set yet. Add it in SITE.wa to receive enquiries.'}
+  const sb=f.querySelector('button[type=submit]');if(sb)sb.disabled=true;fm.className='';fm.textContent='Sending your enquiry...';
+  const payload={name:v('name'),phone:ph,email:v('email'),course:v('course'),message:v('msg'),_subject:'New admission enquiry - ITIC Academy',_captcha:'false'};
+  fetch('https://formsubmit.co/ajax/harshkumar338855@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
+   .then(r=>{if(!r.ok)throw new Error('Send failed');return r.json()})
+   .then(data=>{if(data.success!== 'true' && data.success!==true)throw new Error('Email service did not accept the enquiry');fm.className='ok';fm.textContent='Thank you! Your enquiry has been submitted successfully. ITIC Academy will contact you soon.';f.reset()})
+   .catch(()=>{fm.className='';fm.textContent='Could not submit right now. Please try again or call 9411243885.'})
+   .finally(()=>{if(sb)sb.disabled=false});return;
  }}
 const fig=(k,c,p)=>`<figure class="fg"><button onclick="zoom('${k}')" aria-label="Enlarge photo: ${c}"><img src="${IMG[k]}" alt="${c}" loading="lazy" style="object-position:${p||'50% 50%'}"></button><figcaption>${c}</figcaption></figure>`;
 const GAL=[['lamp','Welcome and lamp lighting'],['hall','Prize distribution ceremony'],['medal','Medal, trophy and certificate','50% 30%'],['pd','Personality development session'],['cert','Certificate distribution'],['h','Certificate distribution'],['g5','Awards and certificates'],['g6','Awards and certificates'],['g7','Awards and certificates'],['g9','Medal presentation'],['g10','Medal presentation'],['g11','Medal presentation'],['note','Gift presentation']];
@@ -191,7 +190,7 @@ portal:()=>`<section class="sec"><div class="w"><h1>Student Portal</h1><p class=
 <div id="p-cert" hidden><p>Your certificate appears here after you complete the course.</p><button class="btn s" disabled>Download certificate</button></div>
 <div id="p-not" hidden>${NOTICES.map(n=>`<p><b>${n.d}</b><br>${n.t}</p>`).join('')}</div>
 <div id="p-tt" hidden><table><tr><th>Batch</th><th>Time</th><th>Course</th></tr>${TT.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div></div></div></div></section>`,
-admission:()=>`<section class="sec"><div class="w"><h1>Apply for admission</h1><div class="two"><div><h3>How admission works</h3><ol class="st"><li>Fill in the enquiry form.</li><li>${SITE.enquiryUrl?'Submit it - we will call you.':'Send it on WhatsApp.'}</li><li>Visit the centre to confirm your course and fees.</li></ol><div class="row">${callB()}${mapB()}</div></div>${form()}</div></div></section>`
+admission:()=>`<section class="sec"><div class="w"><h1>Apply for admission</h1><div class="two"><div><h3>How admission works</h3><ol class="st"><li>Fill in the enquiry form.</li><li>Submit the form. We will contact you by phone or email.</li><li>Visit the centre to confirm your course and fees.</li></ol><div class="row">${callB()}${mapB()}</div></div>${form()}</div></div></section>`
 };
 function course(id){const c=C.find(x=>x.id===id);if(!c)return V.courses();
  return `<section class="sec"><div class="w"><p><a href="#courses">Back to all courses</a></p><h1>${c.n}</h1><p class="mut" style="font-size:1.2rem">${c.f}</p><div class="two"><div><h3>What you will learn</h3><ul class="chips">${c.t.map(x=>`<li>${x}</li>`).join('')}</ul><p class="mut">Eligibility: [Add eligibility]<br>Certificate: [Add certificate details]</p></div><div class="card cc">${c.m?`<p class="fee">${rs(c.fee)}</p><p class="kv"><b>Duration:</b> ${c.m} months<br><b>Instalment:</b> ${rs(c.i)} per month</p>`:`<p class="fee">Ask for fees</p><p class="kv"><b>Duration:</b> to be confirmed</p>`}<div class="row"><button class="btn p" onclick="enq('${c.n}')">Enquire now</button>${waB('Hello ITIC Academy, I want to know about '+c.n+'.')}</div></div></div></div></section>`}
