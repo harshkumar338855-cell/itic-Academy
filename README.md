@@ -24,3 +24,11 @@ Uske baad bane certificates ka QR scan karne par website par student ki jaankari
 - Data (students, exam, results) abhi us browser mein save hota hai jisme portal chalaya jata hai. Doosre phone par student ko ye data tab dikhega jab Firebase jodi jayegi.
 - Teacher portal ka default password `admin123` hai, Settings mein badal dein.
 - Folder ko computer par double-click karke chalane se portal (iframe) kuch browsers mein nahi chalta. GitHub Pages ya kisi bhi hosting par ye theek chalta hai.
+
+## Central data (Google backend) - IMPORTANT
+Bina backend ke data sirf usi browser mein rehta hai. Sabko same data dikhane ke liye:
+1. Nayi Google Sheet banayein -> Extensions -> Apps Script -> `ITIC_Backend.gs` ka code paste karein.
+2. Code ke upar `ADMIN_KEY` mein apni lambi secret key likhein.
+3. Deploy -> New deployment -> Web app -> Execute as: Me, Who has access: Anyone.
+4. Jo link mile, wo website (`index.html`) mein `cloudUrl` ki jagah daalna hai (ya mujhe bhejein).
+5. Teacher Portal -> Settings -> Cloud Sync mein link aur key daal kar Save, phir "Upload my data" dabayein.
